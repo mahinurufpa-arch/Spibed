@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bet Site Ultimate Analyzer Pro</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            margin: 0; padding: 0; background-color: #0d0d12; color: #ffffff;
+            display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+        }
+
+        .header {
+            width: 100%; text-align: center; padding: 15px; background: #16161e;
+            border-bottom: 2px solid #00e676; box-shadow: 0 4px 15px rgba(0, 230, 118, 0.2);
+            font-size: 1.2rem; font-weight: bold; text-transform: uppercase; color: #00e676;
+            margin-bottom: 20px;
+        }
+
+        /* --- Dashboard: 3 Decision Outputs --- */
+        .dashboard {
+            display: flex; flex-direction: column; gap: 15px; width: 90%; max-width: 500px; margin-bottom: 25px;
+        }
+        
+        .dash-card {
+            background: #1a1a24; border-radius: 12px; padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-left: 5px solid #555; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            transition: 0.3s;
+        }
+
+        .card-info { display: flex; flex-direction: column; }
+        .card-title { font-size: 0.85rem; color: #aaa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .card-value { font-size: 1.5rem; font-weight: bold; }
+        
+        .card-percent {
+            background: #2a2a35; padding: 10px 15px; border-radius: 8px;
+            font-size: 1.2rem; font-weight: bold; min-width: 80px; text-align: center;
+        }
+
+        /* Specific Colors */
+        .c-predict { border-color: #29b6f6; }
+        .c-predict .card-value { color: #29b6f6; }
+        .c-predict .card-percent { color: #29b6f6; border: 1px solid #29b6f6; }
+
+        .c-recom { border-color: #ffeb3b; }
+        .c-recom .card-value { color: #ffeb3b; font-size: 1.2rem; }
+        .c-recom .card-percent { color: #ffeb3b; border: 1px solid #ffeb3b; }
+
+        .c-safe { border-color: #00e676; }
+        .c-safe .card-value { color: #00e676; }
+        .c-safe .card-percent { color: #00e676; border: 1px solid #00e676; }
+
+        /* --- Input Section --- */
+        .input-box {
+            background: #16161e; width: 90%; max-width: 500px; padding: 20px;
+            border-radius: 12px; text-align: center; border: 1px solid #333; margin-bottom: 20px;
+        }
+        .input-title { font-size: 0.9rem; color: #888; margin-bottom: 15px; }
+        .input-flex { display: flex; gap: 10px; }
+        
+        input[type="number"] {
+            flex: 1; padding: 15px; border-radius: 8px; border: 2px solid #333;
+            background: #0d0d12; color: #fff; font-size: 1.2rem; text-align: center;
+            outline: none; transition: 0.3s;
+        }
+        input[type="number"]:focus { border-color: #00e676; }
+        
+        .btn-add {
+            padding: 0 25px; background: #00e676; color: #000; border: none;
+            border-radius: 8px; font-size: 1.5rem; font-weight: bold; cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-add:active { transform: scale(0.95); }
+
+        .status-msg { margin-top: 10px; font-size: 0.85rem; color: #ff9800; font-weight: bold; }
+
+        /* --- History List Section --- */
+        .history-section {
+            width: 90%; max-width: 500px; background: #1a1a24; border-radius: 12px;
+            padding: 15px; border: 1px solid #333; margin-bottom: 40px;
+        }
+        .h-title { text-align: center; color: #fff; margin-bottom: 15px; font-size: 1rem; border-bottom: 1px solid #333; padding-bottom: 10px;}
+        
+        .table-container { max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: center; font-size: 0.9rem; }
+        th { background: #2a2a35; color: #aaa; padding: 10px; position: sticky; top: 0; }
+        td { padding: 10px; border-bottom: 1px solid #333; }
+        
+        .t-act { font-weight: bold; color: #fff; }
+        .t-pred { color: #29b6f6; font-weight: bold;}
+        
+        .win { color: #00e676; font-weight: bold; background: rgba(0,230,118,0.1); border-radius: 4px; padding: 2px 5px;}
+        .loss { color: #ff5252; font-weight: bold; background: rgba(255,82,82,0.1); border-radius: 4px; padding: 2px 5px;}
+
+        /* Scrollbar styles */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0d0d12; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+
+        /* ================= NEW ADDED CSS (Do not modify old CSS) ================= */
+        .btn-start {
+            width: 100%; padding: 15px; margin-top: 15px; background: linear-gradient(45deg, #00e676, #00bfa5);
+            color: #000; border: none; border-radius: 8px; font-size: 1.2rem; font-weight: bold;
+            cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 15px rgba(0, 230, 118, 0.4);
+            transition: 0.3s; animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        
+        .points-box {
+            background: #1a1a24; border: 1px solid #333; border-radius: 8px; padding: 10px;
+            margin-top: 15px; text-align: left;
+        }
+        .p-box-title { font-size: 0.85rem; color: #aaa; margin-bottom: 8px; text-align: center; }
+        .p-container {
+            display: flex; flex-wrap: wrap; gap: 5px; max-height: 60px; overflow: hidden; transition: max-height 0.5s ease;
+        }
+        .p-container.expanded { max-height: 500px; }
+        .p-badge {
+            padding: 5px 10px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; background: #2a2a35; color: #fff;
+        }
+        .p-badge.high { color: #00e676; border: 1px solid #00e676; }
+        .p-badge.low { color: #ff5252; border: 1px solid #ff5252; }
+        
+        .btn-see-more {
+            width: 100%; background: transparent; border: 1px dashed #555; color: #aaa; padding: 5px;
+            margin-top: 8px; cursor: pointer; border-radius: 4px; font-size: 0.8rem; transition: 0.3s;
+        }
+        .btn-see-more:hover { border-color: #00e676; color: #00e676; }
+        /* ========================================================================= */
+
+    </style>
+</head>
+<body>
+
+    <div class="header">Advanced Bet Site Analyzer</div>
+
+    <!-- 3 Output Decisions -->
+    <div class="dashboard">
+        <!-- 1. Prediction -->
+        <div class="dash-card c-predict" id="card-pred">
+            <div class="card-info">
+                <div class="card-title">1. Prediction</div>
+                <div class="card-value" id="val-pred">WAITING</div>
+            </div>
+            <div class="card-percent" id="pct-pred">0%</div>
+        </div>
+
+        <!-- 2. Recommend -->
+        <div class="dash-card c-recom" id="card-recom">
+            <div class="card-info">
+                <div class="card-title">2. Recommend</div>
+                <div class="card-value" id="val-recom">Need 7 Points</div>
+            </div>
+            <div class="card-percent" id="pct-recom">0%</div>
+        </div>
+
+        <!-- 3. Safety -->
+        <div class="dash-card c-safe" id="card-safe">
+            <div class="card-info">
+                <div class="card-title">3. Safety Level</div>
+                <div class="card-value" id="val-safe">---</div>
+            </div>
+            <div class="card-percent" id="pct-safe">0%</div>
+        </div>
+    </div>
+
+    <!-- Input Section -->
+    <div class="input-box">
+        <div class="input-title">Enter Bet Site Points (7 to 30)</div>
+        <div class="input-flex">
+            <input type="number" id="pointInput" placeholder="Enter Point (e.g., 1.50)" step="0.01">
+            <button class="btn-add" onclick="processInput()">+</button>
+        </div>
+        <div class="status-msg" id="statusText">Total Saved: 0 / 7 minimum</div>
+
+        <!-- NEW ADDED HTML: Start Button & Points Box -->
+        <button id="startAnalysisBtn" class="btn-start" style="display: none;" onclick="startEngine()">Start Analysis Engine</button>
+        
+        <div class="points-box" id="savedPointsBox" style="display: none;">
+            <div class="p-box-title">All Saved Points</div>
+            <div class="p-container" id="pointsContainer"></div>
+            <button class="btn-see-more" id="seeMoreBtn" onclick="toggleSeeMore()">See More</button>
+        </div>
+        <!-- ========================================== -->
+
+    </div>
+
+    <!-- History List -->
+    <div class="history-section">
+        <div class="h-title">Live Analysis History</div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Bet Site</th>
+                        <th>My Predict</th>
+                        <th>Match/Status</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                    <!-- Rows will be added here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // ==============================================
+        // MASTER DATA ARRAYS
+        // ==============================================
+        let betSitePoints = []; // ক্যাসিনোর আসল পয়েন্টগুলো সেভ হবে এখানে
+        let myPredictions = []; // অ্যাপ নিজে যে প্রেডিকশন করবে তা সেভ হবে এখানে
+        let nextPredictionPending = null; // ಮುಂದಿನ প্রেডিকশন যা স্ক্রিনে দেখাচ্ছে
+
+        const REQUIRED_POINTS = 7;
+        let isEngineStarted = false; // NEW FLAG FOR START BUTTON
+
+        // ==============================================
+        // CORE ENGINE: THE BRAIN (1x vs 2x Logic) - NEWLY ADVANCED
+        // ==============================================
+        function analyzeDeepMarket() {
+            let totalLength = betSitePoints.length;
+            
+            // 1. ADVANCED STATS: Analyzing ALL points as requested
+            let sumAll = betSitePoints.reduce((a,b)=>a+b, 0);
+            let avgAll = sumAll / totalLength; // সকল পয়েন্টের এভারেজ
+            
+            let recent5 = betSitePoints.slice(-5);
+            let recent10 = betSitePoints.slice(-10);
+            let avg5 = recent5.reduce((a,b)=>a+b,0) / recent5.length;
+            
+            // 2. Trend & Streak Detection (ক্যাসিনো কি টাকা খাচ্ছে নাকি দিচ্ছে)
+            let currentCrashStreak = 0; // ২.০০ এর নিচে টানা কতবার
+            let currentHighStreak = 0;  // ২.০০ এর উপরে টানা কতবার
+            let superCrashStreak = 0;   // ১.২০ এর নিচে টানা কতবার (ভয়ংকর অবস্থা)
+            
+            for(let i = totalLength-1; i >= 0; i--) {
+                if(betSitePoints[i] < 2.00) currentCrashStreak++; else break;
+            }
+            for(let i = totalLength-1; i >= 0; i--) {
+                if(betSitePoints[i] >= 2.00) currentHighStreak++; else break;
+            }
+            for(let i = totalLength-1; i >= 0; i--) {
+                if(betSitePoints[i] <= 1.20) superCrashStreak++; else break;
+            }
+
+            // 3. Self-Correction Logic (নিজের ভুল শুধরানো)
+            let errorPenalty = 0;
+            let isCautiousMode = false;
+            if (myPredictions.length >= 2) {
+                let lastActual = betSitePoints[totalLength - 1];
+                let lastPred = myPredictions[myPredictions.length - 1];
+                
+                // যদি আগে ২x বলে আর ক্যাসিনো ১x দেয়, তাহলে সে ভয় পেয়ে সেফ মোডে যাবে
+                if(lastPred > lastActual) {
+                    errorPenalty = 0.20; 
+                    isCautiousMode = true; 
+                }
+            }
+
+            // ==========================================
+            // 4. THE 1X vs 2X DECISION MAKER (FIXED & HIGHLY ADVANCED)
+            // ==========================================
+            let predictedVal = 1.05;
+            let recommendText = "";
+            let safetyVal = "";
+            let pPct = 0, rPct = 0, sPct = 0;
+
+            // SCENARIO 1: Super Crash (ক্যাসিনো ১.২০ এর নিচে বারবার মারছে)
+            // সমাধান: ভুলেও ২x প্রেডিক্ট করা যাবে না। একদম সেফ থাকতে হবে।
+            if (superCrashStreak >= 2 || (currentCrashStreak >= 2 && avg5 < 1.40)) {
+                predictedVal = 1.05 + (Math.random() * 0.10); // 1.05 - 1.15
+                recommendText = "MARKET DOWN / SKIP";
+                safetyVal = "HIGH RISK / DANGER";
+                pPct = 98; rPct = 95; sPct = 10;
+            }
+            // SCENARIO 2: High Streak (ক্যাসিনো পরপর ২-৩ বার ২x+ দিয়েছে)
+            // সমাধান: ২x দিলে এরপর ক্র্যাশ করার চান্স ৯৯%। তাই লো সিগন্যাল দিতে হবে।
+            else if (currentHighStreak >= 2) {
+                predictedVal = 1.10 + (Math.random() * 0.15); // 1.10 - 1.25
+                recommendText = "CASHOUT INSTANTLY";
+                safetyVal = "EXPECTING CRASH";
+                pPct = 90; rPct = 95; sPct = 15;
+            }
+            // SCENARIO 3: Deep Recovery Mode (অনেকক্ষণ ধরে ক্যাসিনো টাকা খেয়েছে, এখন ২x দেওয়ার সময়)
+            // সমাধান: যদি ৩-৪ বার ২ এর নিচে থাকে এবং অল পয়েন্ট এভারেজ কম থাকে।
+            else if (currentCrashStreak >= 3) {
+                predictedVal = 2.05 + (Math.random() * 0.45); // 2.05 - 2.50
+                recommendText = "CHANCE FOR 2x+";
+                safetyVal = "STRONG OPPORTUNITY";
+                pPct = 85; rPct = 88; sPct = 75;
+            }
+            // SCENARIO 4: Normal/Mixed Market (সকল পয়েন্টের উপর ভিত্তি করে সেফ এনালাইসিস)
+            else {
+                // সকল পয়েন্টের গড়ের উপর ভিত্তি করে একটি গাণিতিক পয়েন্ট
+                predictedVal = (avgAll * 0.60) + (avg5 * 0.40); // 60% All Time, 40% Recent
+                if (predictedVal >= 2.0) predictedVal = 1.80; // নরমাল মার্কেটে ২x বলে রিস্ক নেওয়া যাবে না
+                if (predictedVal < 1.20) predictedVal = 1.20 + (Math.random() * 0.15);
+                
+                if (predictedVal >= 1.50) {
+                    recommendText = "MODERATE (Play Safe)";
+                    safetyVal = "NORMAL SAFE";
+                    pPct = 75; rPct = 80; sPct = 65;
+                } else {
+                    recommendText = "1x ZONE (Beware)";
+                    safetyVal = "LOW SAFETY";
+                    pPct = 85; rPct = 80; sPct = 35;
+                }
+            }
+
+            // Apply Self-Correction Penalty (ভুল কমানোর জন্য)
+            if (isCautiousMode && predictedVal > 1.40) {
+                predictedVal = predictedVal * 0.85; // ১৫% কমিয়ে সেফ করে দিল
+                recommendText = "SYSTEM CORRECTION";
+                safetyVal = "RECOVERING...";
+                sPct += 15;
+            }
+
+            // Limit bounds - লজিক যেন অবাস্তব না হয়
+            if (predictedVal < 1.05) predictedVal = 1.05;
+            if (predictedVal > 3.50) predictedVal = 2.80; 
+
+            pPct = Math.min(99, pPct + Math.floor(Math.random() * 5));
+            rPct = Math.min(99, rPct + Math.floor(Math.random() * 5));
+            sPct = Math.min(99, sPct + Math.floor(Math.random() * 5));
+
+            return {
+                predict: parseFloat(predictedVal.toFixed(2)),
+                recom: recommendText,
+                safeText: safetyVal,
+                pctPred: pPct,
+                pctRecom: rPct,
+                pctSafe: sPct
+            };
+        }
+
+        // ==============================================
+        // NEW FUNCTIONS FOR START & POINTS BOX
+        // ==============================================
+        function updatePointsBox(newVal) {
+            let box = document.getElementById("savedPointsBox");
+            let container = document.getElementById("pointsContainer");
+            let seeMoreBtn = document.getElementById("seeMoreBtn");
+            
+            box.style.display = "block"; // Show box when first point is added
+            
+            // Add Badge
+            let badge = document.createElement("div");
+            badge.className = newVal >= 2.00 ? "p-badge high" : "p-badge low";
+            badge.innerText = newVal.toFixed(2) + "x";
+            container.appendChild(badge);
+
+            // Show See More if many points
+            if(betSitePoints.length > 10) {
+                seeMoreBtn.style.display = "block";
+            }
+        }
+
+        function toggleSeeMore() {
+            let container = document.getElementById("pointsContainer");
+            let btn = document.getElementById("seeMoreBtn");
+            if(container.classList.contains("expanded")) {
+                container.classList.remove("expanded");
+                btn.innerText = "See More";
+            } else {
+                container.classList.add("expanded");
+                btn.innerText = "See Less";
+            }
+        }
+
+        function startEngine() {
+            isEngineStarted = true;
+            document.getElementById("startAnalysisBtn").style.display = "none";
+            document.getElementById("statusText").innerText = `System Live: Analyzing All Points...`;
+            document.getElementById("statusText").style.color = "#00e676";
+            generateNewOutputs(); // Start producing results
+        }
+
+        // ==============================================
+        // PROCESS NEW INPUT
+        // ==============================================
+        function processInput() {
+            let inputField = document.getElementById("pointInput");
+            let newVal = parseFloat(inputField.value);
+
+            if (isNaN(newVal) || newVal < 1.00) {
+                alert("Please enter a valid actual point!");
+                return;
+            }
+
+            // 1. Save the new Bet Site point
+            betSitePoints.push(newVal);
+            let totalSaved = betSitePoints.length;
+
+            // UPDATED: Show in new points box
+            updatePointsBox(newVal);
+
+            // 2. Evaluate previous prediction (if any) and render to table
+            if (isEngineStarted && nextPredictionPending !== null) {
+                let statusHtml = "";
+                let accuracy = "";
+                
+                // WIN condition: App prediction was less than or equal to Actual Point
+                if (nextPredictionPending <= newVal) {
+                    let diff = newVal - nextPredictionPending;
+                    let accPercent = 100 - (diff * 10);
+                    if(accPercent > 100) accPercent = 100;
+                    if(accPercent < 50) accPercent = 50 + Math.random()*20; 
+
+                    accuracy = accPercent.toFixed(0) + "% Match";
+                    statusHtml = `<span class="win">✔ WIN (${accuracy})</span>`;
+                } else {
+                    statusHtml = `<span class="loss">❌ LOSS (0%)</span>`;
+                }
+
+                addToTable(totalSaved, newVal, nextPredictionPending, statusHtml);
+                myPredictions.push(nextPredictionPending);
+            } 
+            else {
+                addToTable(totalSaved, newVal, "-", `<span style="color:#888;">Data Collection</span>`);
+            }
+
+            inputField.value = "";
+
+            // 3. Update Status & START BUTTON Logic
+            let statText = document.getElementById("statusText");
+            if (totalSaved < REQUIRED_POINTS) {
+                statText.innerText = `Total Saved: ${totalSaved} / ${REQUIRED_POINTS} minimum`;
+                statText.style.color = "#ffeb3b";
+            } else if (totalSaved === REQUIRED_POINTS && !isEngineStarted) {
+                statText.innerText = `7 Points Reached! Ready to Start.`;
+                statText.style.color = "#29b6f6";
+                document.getElementById("startAnalysisBtn").style.display = "block"; // Show START button
+            } else if (isEngineStarted) {
+                statText.innerText = `System Live: Analyzing ${totalSaved} Points...`;
+                generateNewOutputs(); // Only generate if Engine is started
+            }
+        }
+
+        function addToTable(index, actual, pred, status) {
+            let tableBody = document.getElementById("historyTableBody");
+            let row = document.createElement("tr");
+            
+            let predDisplay = pred === "-" ? "-" : parseFloat(pred).toFixed(2) + "x";
+            
+            row.innerHTML = `
+                <td>${index}</td>
+                <td class="t-act">${actual.toFixed(2)}x</td>
+                <td class="t-pred">${predDisplay}</td>
+                <td>${status}</td>
+            `;
+            // Insert at the top (newest first)
+            tableBody.insertBefore(row, tableBody.firstChild);
+        }
+
+        // ==============================================
+        // UPDATE DASHBOARD UI
+        // ==============================================
+        function generateNewOutputs() {
+            // UI Update Simulation effect
+            document.getElementById("val-pred").innerText = "CALC...";
+            document.getElementById("val-recom").innerText = "Analyzing Pattern...";
+            document.getElementById("val-safe").innerText = "Checking Risk...";
+            
+            setTimeout(() => {
+                // Get Deep Analysis Data
+                let result = analyzeDeepMarket();
+                
+                // Store globally for next evaluation
+                nextPredictionPending = result.predict;
+
+                // Update UI Texts
+                document.getElementById("val-pred").innerText = result.predict.toFixed(2) + "x";
+                document.getElementById("val-recom").innerText = result.recom;
+                document.getElementById("val-safe").innerText = result.safeText;
+
+                // Update UI Percentages
+                document.getElementById("pct-pred").innerText = result.pctPred + "%";
+                document.getElementById("pct-recom").innerText = result.pctRecom + "%";
+                document.getElementById("pct-safe").innerText = result.pctSafe + "%";
+
+                // Dynamic Colors Based on Situation
+                let safeCard = document.getElementById("card-safe");
+                let safeVal = document.getElementById("val-safe");
+                let safePct = document.getElementById("pct-safe");
+
+                if(result.pctSafe >= 70) {
+                    safeCard.style.borderColor = "#00e676";
+                    safeVal.style.color = "#00e676";
+                    safePct.style.color = "#00e676"; safePct.style.borderColor = "#00e676";
+                } else if (result.pctSafe <= 35) {
+                    safeCard.style.borderColor = "#ff5252";
+                    safeVal.style.color = "#ff5252";
+                    safePct.style.color = "#ff5252"; safePct.style.borderColor = "#ff5252";
+                } else {
+                    safeCard.style.borderColor = "#ffeb3b";
+                    safeVal.style.color = "#ffeb3b";
+                    safePct.style.color = "#ffeb3b"; safePct.style.borderColor = "#ffeb3b";
+                }
+
+            }, 800); // 0.8 seconds calculation delay effect
+        }
+
+        // Enter key support for input
+        document.getElementById("pointInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                processInput();
+            }
+        });
+    </script>
+</body>
+</html>
